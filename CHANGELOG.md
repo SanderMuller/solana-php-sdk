@@ -118,6 +118,16 @@ Built on the ports + research of the prior PHP Solana ecosystem
 
 **Full Changelog**: https://github.com/SanderMuller/solana-php-sdk/commits/0.1.0
 
+## 0.2.1 - 2026-12-05
+
+### Fixed
+
+- **`Bootstrap` ignored a network configured as a string.** A published
+  config that sets `'network' => Network::DEVNET->value` (or reads it from
+  an environment variable) always got a `MAINNET` RPC client. `Bootstrap`
+  now accepts a `Network` case or its string value, and throws a
+  `ValueError` for an unknown name.
+
 ## [Unreleased]
 
 ### Removed (BREAKING)
