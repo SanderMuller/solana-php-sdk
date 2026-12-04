@@ -118,6 +118,16 @@ Built on the ports + research of the prior PHP Solana ecosystem
 
 **Full Changelog**: https://github.com/SanderMuller/solana-php-sdk/commits/0.1.0
 
+## 0.2.2 - 2026-12-05
+
+### Added
+
+- **`TransactionStatement::succeeded()`, `$err` and `$hasExecutionStatus`.**
+  `fromResponse()` now keeps the RPC's `meta.err`. A failed transaction still
+  lists its instructions, so its `$transfers` and `$memos` look paid: call
+  `succeeded()` before you trust them. It is false when `meta.err` is set or
+  when the response has no execution status.
+
 ## 0.2.1 - 2026-12-05
 
 ### Fixed
