@@ -7,6 +7,7 @@ use SanderMuller\SolanaPhpSdk\Enum\Network;
 use SanderMuller\SolanaPhpSdk\Programs\SnsProgram;
 use SanderMuller\SolanaPhpSdk\Rpc\TransportFactory;
 use SanderMuller\SolanaPhpSdk\Services\SolanaRpcClient;
+use ValueError;
 
 final class Bootstrap
 {
@@ -33,12 +34,31 @@ final class Bootstrap
                 : null;
 
             return new SolanaRpcClient(
-                $network instanceof Network ? $network : Network::MAINNET,
+                self::network($network),
                 $transport,
             );
         });
         $container->bind(SnsProgram::class, static fn (): SnsProgram => new SnsProgram());
 
         return $container;
+    }
+
+    /**
+     * A published Laravel config usually holds the network as its string value,
+     * for example from `Network::DEVNET->value` or an environment variable.
+     *
+     * @throws ValueError for a name that is not a Network case
+     */
+    private static function network(mixed $configured): Network
+    {
+        if ($configured instanceof Network) {
+            return $configured;
+        }
+
+        if (is_string($configured)) {
+            return Network::from($configured);
+        }
+
+        return Network::MAINNET;
     }
 }
