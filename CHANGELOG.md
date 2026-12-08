@@ -34,7 +34,6 @@ fallback in `config/solana-php-sdk.php`:
     'urls'    => ['https://mainnet.helius-rpc.com/?api-key=…', 'https://api.mainnet-beta.solana.com'],
     'retry'   => ['max_attempts' => 3, 'base_delay_ms' => 100, 'max_delay_ms' => 2_000],
 ],
-
 ```
 #### Structured `sendTransaction` errors
 
@@ -104,7 +103,6 @@ never see `"Transaction failed to sanitize accounts offsets correctly"`, the sin
 
 ```bash
 composer require sandermuller/solana-php-sdk
-
 ```
 Auto-registers the service provider via Laravel's package discovery.
 Standalone PHP uses `Bootstrap::createContainer($configPath)`.
