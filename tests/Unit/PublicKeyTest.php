@@ -144,6 +144,14 @@ final class PublicKeyTest extends TestCase
     }
 
     #[Test]
+    public function is_on_curve_rejects_small_order_points_and_wrong_lengths(): void
+    {
+        // The identity point (y = 1) decompresses, but has a small order.
+        self::assertFalse(PublicKey::isOnCurve("\x01" . str_repeat("\x00", 31)));
+        self::assertFalse(PublicKey::isOnCurve(substr(Keypair::generate()->getPublicKey()->toBinaryString(), 0, 31)));
+    }
+
+    #[Test]
     public function verify_returns_true_for_valid_signature(): void
     {
         $keypair = Keypair::generate();

@@ -2,7 +2,7 @@
 
 namespace SanderMuller\SolanaPhpSdk;
 
-use ParagonIE_Sodium_Compat;
+use ParagonIE_Sodium_Core_Ed25519;
 use SanderMuller\SolanaPhpSdk\Exceptions\InputValidationException;
 use SanderMuller\SolanaPhpSdk\Exceptions\SolanaPhpSdkException;
 use SanderMuller\SolanaPhpSdk\Util\Buffer;
@@ -189,15 +189,21 @@ final class PublicKey implements HasPublicKey, Stringable
     {
         $binaryString = $publicKey instanceof self ? $publicKey->toBinaryString() : $publicKey;
 
-        if (! is_string($binaryString)) {
+        if (! is_string($binaryString) || strlen($binaryString) !== 32) {
+            return false;
+        }
+
+        // Decompress the point instead of converting the key to curve25519.
+        // ext-sodium and current sodium_compat also reject points outside
+        // the main subgroup during that conversion, and those points are
+        // still on the curve. Small-order points stay off the curve.
+        if (ParagonIE_Sodium_Core_Ed25519::small_order($binaryString)) {
             return false;
         }
 
         try {
-            // Sodium-Compat throws SodiumException for invalid inputs; the
-            // native ext-sodium can also throw RangeException — both come up
-            // as Throwable subclasses, caught generically here.
-            ParagonIE_Sodium_Compat::crypto_sign_ed25519_pk_to_curve25519($binaryString);
+            // @phpstan-ignore staticMethod.internal (sodium_compat offers no public decompression without the subgroup check)
+            ParagonIE_Sodium_Core_Ed25519::ge_frombytes_negate_vartime($binaryString);
 
             return true;
         } catch (Throwable) {
