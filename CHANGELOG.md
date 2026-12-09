@@ -4,6 +4,29 @@ All notable changes to `solana-php-sdk` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.3 - 2026-12-09
+
+<!-- verified-sha: a404921bf0b4ff78372cf56df2ef5d7dbcde1e44 -->
+
+### Fixed
+
+- **PDA and associated token address derivation could return the wrong address.** `PublicKey::isOnCurve()` tested a key by converting it to curve25519. Since `paragonie/sodium_compat` 2.5, that conversion also rejects points outside the main subgroup, so `isOnCurve()` reported most on-curve points as off the curve. `findProgramAddress()` then accepted addresses that Solana rejects: with sodium_compat 2.6.3, nearly half of all derivations returned the wrong address and bump. This affects `PublicKey::findProgramAddress()`, `Util\Pda`, `Util\Ata` and the SPL Token, Token-2022, address lookup table, SNS and DID-Sol helpers built on them. `isOnCurve()` now decompresses the point instead. It still returns false for small-order points and for input that is not 32 bytes.
+
+  Upgrade if you derive PDAs or associated token accounts and your lock file has `paragonie/sodium_compat` 2.5 or later.
+
+### Changed
+
+- **`stephenhill/base58` 2.x is allowed.** The constraint is now `^1.1 || ^2.0`.
+
+### Internal
+
+- Refactors for Rector 2.9 and PHPStan 2.4, with no change in behaviour: `AnchorProgramDecoder` and `IdlTypeDecoder` are now `readonly`, and long methods in `AnchorIdl`, `IdlTypeDecoder`, `Borsh` and `MessageV0` are split up.
+- The README now points Laravel users at `sandermuller/laravel-solana-sdk` for the facade and queue job, which moved there in 0.2.0.
+
+This release is cut from `main`. It includes the fixes from 0.2.1 and 0.2.2.
+
+**Full Changelog**: https://github.com/SanderMuller/solana-php-sdk/compare/0.2.2...0.2.3
+
 ## 0.1.0 - 2026-05-13
 
 ### What you get
