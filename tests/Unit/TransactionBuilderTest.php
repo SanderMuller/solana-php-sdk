@@ -101,7 +101,7 @@ final class TransactionBuilderTest extends TestCase
             self::fail('expected exception');
         } catch (UnsanitizedTransactionException $unsanitizedTransactionException) {
             $matched = array_filter($unsanitizedTransactionException->reasons, static fn (string $r): bool => str_contains($r, 'feePayer'));
-            self::assertNotEmpty($matched);
+            self::assertNotSame([], $matched);
         }
     }
 
@@ -132,7 +132,7 @@ final class TransactionBuilderTest extends TestCase
             self::fail('expected exception');
         } catch (UnsanitizedTransactionException $unsanitizedTransactionException) {
             $matched = array_filter($unsanitizedTransactionException->reasons, static fn (string $r): bool => str_contains($r, $authorityAccountWeForgot->toBase58()));
-            self::assertNotEmpty($matched);
+            self::assertNotSame([], $matched);
         }
     }
 
@@ -163,7 +163,7 @@ final class TransactionBuilderTest extends TestCase
             self::fail('expected exception');
         } catch (UnsanitizedTransactionException $unsanitizedTransactionException) {
             $matched = array_filter($unsanitizedTransactionException->reasons, static fn (string $r): bool => str_contains($r, 'conflicting isSigner'));
-            self::assertNotEmpty($matched);
+            self::assertNotSame([], $matched);
         }
     }
 

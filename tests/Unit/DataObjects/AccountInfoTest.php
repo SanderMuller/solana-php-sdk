@@ -84,15 +84,10 @@ final class AccountInfoTest extends TestCase
             'data' => [$payload, 'base64'],
         ]);
 
-        // Tests the ArrayAccess BC path — phpstan rule disabled inline so the
-        // legacy-shape contract is still asserted under static analysis.
-        // @phpstan-ignore-next-line typePerfect.noArrayAccessOnObject
+        // Tests the ArrayAccess BC path.
         self::assertSame(1, $info['lamports']);
-        // @phpstan-ignore-next-line typePerfect.noArrayAccessOnObject
         self::assertSame('11111111111111111111111111111111', $info['owner']);
-        // @phpstan-ignore-next-line typePerfect.noArrayAccessOnObject
         self::assertFalse($info['executable']);
-        // @phpstan-ignore-next-line typePerfect.noArrayAccessOnObject
         self::assertSame([$payload, 'base64'], $info['data']);
     }
 

@@ -32,8 +32,8 @@ final class BlockhashInfoTest extends TestCase
     {
         $bh = new BlockhashInfo('11111111111111111111111111111111', 200);
 
-        self::assertSame('11111111111111111111111111111111', $bh['blockhash']); // @phpstan-ignore typePerfect.noArrayAccessOnObject
-        self::assertSame(200, $bh['lastValidBlockHeight']); // @phpstan-ignore typePerfect.noArrayAccessOnObject
+        self::assertSame('11111111111111111111111111111111', $bh['blockhash']);
+        self::assertSame(200, $bh['lastValidBlockHeight']);
         self::assertTrue($bh->offsetExists('blockhash'));
         self::assertFalse($bh->offsetExists('unknown'));
     }
@@ -44,7 +44,7 @@ final class BlockhashInfoTest extends TestCase
         $bh = new BlockhashInfo('11111111111111111111111111111111', 200);
 
         $this->expectException(BadMethodCallException::class);
-        $bh['blockhash'] = 'mutated'; // @phpstan-ignore typePerfect.noArrayAccessOnObject
+        $bh['blockhash'] = 'mutated';
     }
 
     #[Test]

@@ -29,7 +29,7 @@ final class BootstrapTest extends TestCase
         yield 'devnet as a string' => ["'devnet'", Network::DEVNET];
         yield 'testnet as a string' => ["'testnet'", Network::TESTNET];
         yield 'mainnet as a string' => ["'mainnet'", Network::MAINNET];
-        yield 'devnet as an enum' => ['\\SanderMuller\\SolanaPhpSdk\\Enum\\Network::DEVNET', Network::DEVNET];
+        yield 'devnet as an enum' => [Network::class . '::DEVNET', Network::DEVNET];
         yield 'no network' => ['null', Network::MAINNET];
     }
 

@@ -62,63 +62,13 @@ final class Borsh
         $kind = $objectSchema['kind'] ?? null;
 
         if ($kind === 'struct') {
-            $fields = $objectSchema['fields'] ?? [];
-            if (! is_array($fields)) {
-                throw new BorshException('Struct schema missing "fields" array.');
-            }
-
-            foreach ($fields as $entry) {
-                if (! is_array($entry) || ! is_string($entry[0] ?? null)) {
-                    throw new BorshException('Malformed struct field entry.');
-                }
-
-                [$fieldName, $fieldType] = $entry;
-
-                self::serializeField(
-                    schema: $schema,
-                    value: $object->{$fieldName},
-                    fieldType: $fieldType,
-                    writer: $writer,
-                );
-            }
+            self::serializeStruct($schema, $objectSchema, $object, $writer);
 
             return;
         }
 
         if ($kind === 'enum') {
-            $discriminantField = $objectSchema['field'] ?? 'enum';
-            if (! is_string($discriminantField)) {
-                throw new BorshException('Enum schema "field" must be a string.');
-            }
-
-            $discriminant = $object->{$discriminantField} ?? null;
-            if (! is_int($discriminant)) {
-                $class = $object::class;
-                throw new BorshException("Enum {$class} requires int property \"{$discriminantField}\" holding variant index.");
-            }
-
-            $variants = $objectSchema['values'] ?? [];
-            if (! is_array($variants) || ! array_key_exists($discriminant, $variants)) {
-                $class = $object::class;
-                throw new BorshException("Enum {$class} has no variant at index {$discriminant}.");
-            }
-
-            $writer->writeU8($discriminant);
-
-            $variant = $variants[$discriminant];
-            if (! is_array($variant) || ! is_string($variant[0] ?? null)) {
-                throw new BorshException('Malformed enum variant entry.');
-            }
-
-            [$variantName, $variantType] = $variant;
-            if ($variantType !== null) {
-                self::serializeField(
-                    schema: $schema,
-                    value: $object->{$variantName},
-                    fieldType: $variantType,
-                    writer: $writer,
-                );
-            }
+            self::serializeEnum($schema, $objectSchema, $object, $writer);
 
             return;
         }
@@ -126,6 +76,74 @@ final class Borsh
         $kindString = is_scalar($kind) ? (string) $kind : 'unknown';
         $class = $object::class;
         throw new BorshException("Unexpected schema kind: {$kindString} for {$class}");
+    }
+
+    /**
+     * @param array<class-string, array<string, mixed>> $schema
+     * @param array<string, mixed> $objectSchema
+     */
+    private static function serializeStruct(array $schema, array $objectSchema, object $object, BinaryWriter $writer): void
+    {
+        $fields = $objectSchema['fields'] ?? [];
+        if (! is_array($fields)) {
+            throw new BorshException('Struct schema missing "fields" array.');
+        }
+
+        foreach ($fields as $entry) {
+            if (! is_array($entry) || ! is_string($entry[0] ?? null)) {
+                throw new BorshException('Malformed struct field entry.');
+            }
+
+            [$fieldName, $fieldType] = $entry;
+
+            self::serializeField(
+                schema: $schema,
+                value: $object->{$fieldName},
+                fieldType: $fieldType,
+                writer: $writer,
+            );
+        }
+    }
+
+    /**
+     * @param array<class-string, array<string, mixed>> $schema
+     * @param array<string, mixed> $objectSchema
+     */
+    private static function serializeEnum(array $schema, array $objectSchema, object $object, BinaryWriter $writer): void
+    {
+        $discriminantField = $objectSchema['field'] ?? 'enum';
+        if (! is_string($discriminantField)) {
+            throw new BorshException('Enum schema "field" must be a string.');
+        }
+
+        $discriminant = $object->{$discriminantField} ?? null;
+        if (! is_int($discriminant)) {
+            $class = $object::class;
+            throw new BorshException("Enum {$class} requires int property \"{$discriminantField}\" holding variant index.");
+        }
+
+        $variants = $objectSchema['values'] ?? [];
+        if (! is_array($variants) || ! array_key_exists($discriminant, $variants)) {
+            $class = $object::class;
+            throw new BorshException("Enum {$class} has no variant at index {$discriminant}.");
+        }
+
+        $writer->writeU8($discriminant);
+
+        $variant = $variants[$discriminant];
+        if (! is_array($variant) || ! is_string($variant[0] ?? null)) {
+            throw new BorshException('Malformed enum variant entry.');
+        }
+
+        [$variantName, $variantType] = $variant;
+        if ($variantType !== null) {
+            self::serializeField(
+                schema: $schema,
+                value: $object->{$variantName},
+                fieldType: $variantType,
+                writer: $writer,
+            );
+        }
     }
 
     /**

@@ -3,7 +3,6 @@
 namespace SanderMuller\SolanaPhpSdk\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\Test;
-use SanderMuller\SolanaPhpSdk\Enum\Buffer\BufferType;
 use SanderMuller\SolanaPhpSdk\Keypair;
 use SanderMuller\SolanaPhpSdk\Message;
 use SanderMuller\SolanaPhpSdk\Programs\SystemProgram;

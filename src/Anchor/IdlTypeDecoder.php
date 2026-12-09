@@ -19,9 +19,9 @@ use SanderMuller\SolanaPhpSdk\Exceptions\InputValidationException;
  *
  * @api
  */
-final class IdlTypeDecoder
+final readonly class IdlTypeDecoder
 {
-    public function __construct(private readonly AnchorIdl $idl) {}
+    public function __construct(private AnchorIdl $idl) {}
 
     /**
      * @param string|array<string, mixed> $type
@@ -29,19 +29,19 @@ final class IdlTypeDecoder
     public function decode(string|array $type, BinaryReader $reader): mixed
     {
         if (is_string($type)) {
-            return self::decodePrimitive($type, $reader);
+            return $this->decodePrimitive($type, $reader);
         }
 
         if (isset($type['vec'])) {
-            return $this->decodeVec(self::narrowInner($type['vec']), $reader);
+            return $this->decodeVec($this->narrowInner($type['vec']), $reader);
         }
 
         if (isset($type['array']) && is_array($type['array']) && count($type['array']) === 2) {
-            return $this->decodeArray(self::narrowInner($type['array'][0]), $type['array'][1], $reader);
+            return $this->decodeArray($this->narrowInner($type['array'][0]), $type['array'][1], $reader);
         }
 
         if (isset($type['option'])) {
-            return $this->decodeOption(self::narrowInner($type['option']), $reader);
+            return $this->decodeOption($this->narrowInner($type['option']), $reader);
         }
 
         if (isset($type['defined'])) {
@@ -51,7 +51,7 @@ final class IdlTypeDecoder
         throw new InputValidationException('Unsupported IDL type shape: ' . json_encode($type));
     }
 
-    private static function decodePrimitive(string $type, BinaryReader $reader): mixed
+    private function decodePrimitive(string $type, BinaryReader $reader): mixed
     {
         return match ($type) {
             'u8' => $reader->readU8(),
@@ -196,40 +196,60 @@ final class IdlTypeDecoder
         $first = $fields[0] ?? null;
         $isTuple = is_string($first) || (is_array($first) && ! isset($first['name']));
 
-        if ($isTuple) {
-            $payload = [];
-            foreach ($fields as $field) {
-                if (! is_string($field) && ! is_array($field)) {
-                    throw new InputValidationException("Malformed tuple variant on enum `{$enumName}`.");
-                }
-
-                /** @var string|array<string, mixed> $field */
-                $payload[] = $this->decode($field, $reader);
-            }
-        } else {
-            $payload = [];
-            foreach ($fields as $field) {
-                if (! is_array($field) || ! is_string($field['name'] ?? null)) {
-                    throw new InputValidationException("Malformed struct variant on enum `{$enumName}`.");
-                }
-
-                $type = $field['type'] ?? null;
-                if (! is_string($type) && ! is_array($type)) {
-                    throw new InputValidationException("Variant field {$field['name']} has unsupported type shape.");
-                }
-
-                /** @var string|array<string, mixed> $type */
-                $payload[$field['name']] = $this->decode($type, $reader);
-            }
-        }
+        $payload = $isTuple
+            ? $this->decodeTupleVariant($fields, $enumName, $reader)
+            : $this->decodeStructVariant($fields, $enumName, $reader);
 
         return [$variantName => $payload];
     }
 
     /**
+     * @param array<mixed> $fields
+     * @return list<mixed>
+     */
+    private function decodeTupleVariant(array $fields, string $enumName, BinaryReader $reader): array
+    {
+        $payload = [];
+        foreach ($fields as $field) {
+            if (! is_string($field) && ! is_array($field)) {
+                throw new InputValidationException("Malformed tuple variant on enum `{$enumName}`.");
+            }
+
+            /** @var string|array<string, mixed> $field */
+            $payload[] = $this->decode($field, $reader);
+        }
+
+        return $payload;
+    }
+
+    /**
+     * @param array<mixed> $fields
+     * @return array<string, mixed>
+     */
+    private function decodeStructVariant(array $fields, string $enumName, BinaryReader $reader): array
+    {
+        $payload = [];
+        foreach ($fields as $field) {
+            if (! is_array($field) || ! is_string($field['name'] ?? null)) {
+                throw new InputValidationException("Malformed struct variant on enum `{$enumName}`.");
+            }
+
+            $type = $field['type'] ?? null;
+            if (! is_string($type) && ! is_array($type)) {
+                throw new InputValidationException("Variant field {$field['name']} has unsupported type shape.");
+            }
+
+            /** @var string|array<string, mixed> $type */
+            $payload[$field['name']] = $this->decode($type, $reader);
+        }
+
+        return $payload;
+    }
+
+    /**
      * @return string|array<string, mixed>
      */
-    private static function narrowInner(mixed $inner): string|array
+    private function narrowInner(mixed $inner): string|array
     {
         if (is_string($inner)) {
             return $inner;

@@ -39,7 +39,7 @@ trait Utils
      */
     private function loadConstants(): array
     {
-        $jsonFilePath = dirname(__DIR__) . '/SNS/Constants/config.json';
+        $jsonFilePath = __DIR__ . '/../SNS/Constants/config.json';
         $raw = file_get_contents($jsonFilePath);
 
         if ($raw === false) {

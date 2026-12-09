@@ -32,7 +32,7 @@ final class IdlEncoder
      */
     public static function decode(IdlInstruction $ix, BinaryReader $reader, ?AnchorIdl $idl = null): array
     {
-        $typeDecoder = $idl === null ? null : new IdlTypeDecoder($idl);
+        $typeDecoder = $idl instanceof AnchorIdl ? new IdlTypeDecoder($idl) : null;
 
         $out = [];
         foreach ($ix->args as $field) {
@@ -50,7 +50,7 @@ final class IdlEncoder
     public static function decodeType(string|array $type, BinaryReader $reader, ?IdlTypeDecoder $typeDecoder = null): mixed
     {
         if (is_array($type) && isset($type['defined'])) {
-            if ($typeDecoder === null) {
+            if (! $typeDecoder instanceof IdlTypeDecoder) {
                 $defined = $type['defined'];
                 $name = is_array($defined) ? ($defined['name'] ?? null) : $defined;
                 $rendered = is_string($name) ? $name : '<unknown>';
@@ -62,7 +62,7 @@ final class IdlEncoder
             return $typeDecoder->decode($type, $reader);
         }
 
-        if ($typeDecoder !== null) {
+        if ($typeDecoder instanceof IdlTypeDecoder) {
             return $typeDecoder->decode($type, $reader);
         }
 

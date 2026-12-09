@@ -55,12 +55,8 @@ trait SPLTokenActions
                     )
                 );
 
-                if (! $confirmOptions instanceof ConfirmOptions) {
-                    $confirmOptions = new ConfirmOptions();
-                }
-
                 $transaction->feePayer = $payer->getPublicKey();
-                $txnHash = $connection->sendTransaction($transaction, [$payer]);
+                $connection->sendTransaction($transaction, [$payer]);
                 $account = Account::getAccount($connection, $associatedToken);
             } else {
                 throw $exception;

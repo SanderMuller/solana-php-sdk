@@ -1,5 +1,4 @@
 laravel: '@testbench'
 
 providers:
-  - SanderMuller\PackageBoost\PackageBoostServiceProvider
   - SanderMuller\SolanaPhpSdk\ServiceProvider

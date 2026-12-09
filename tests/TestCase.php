@@ -27,7 +27,7 @@ abstract class TestCase extends Orchestra
 
         $this->container = Bootstrap::createContainer(__DIR__ . '/../config/solana-php-sdk.php');
 
-        $jsonFilePath = dirname(__DIR__) . '/src/Programs/SNS/Constants/config.json';
+        $jsonFilePath = __DIR__ . '/../src/Programs/SNS/Constants/config.json';
         $raw = file_get_contents($jsonFilePath);
         $this->config = $raw === false ? null : json_decode($raw, true);
 

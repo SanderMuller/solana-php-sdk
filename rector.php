@@ -3,17 +3,11 @@
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
 use Rector\CodingStyle\Rector\ClassConst\SplitGroupedClassConstantsRector;
-use Rector\CodingStyle\Rector\Encapsed\EncapsedStringsToSprintfRector;
-use Rector\CodingStyle\Rector\PostInc\PostIncDecToPreIncDecRector;
 use Rector\CodingStyle\Rector\Use_\SeparateMultiUseImportsRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\FunctionLike\NarrowWideUnionReturnTypeRector;
-use Rector\EarlyReturn\Rector\If_\ChangeOrIfContinueToMultiContinueRector;
-use Rector\EarlyReturn\Rector\Return_\ReturnBinaryOrToEarlyReturnRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php74\Rector\Property\RestoreDefaultNullToNullableTypePropertyRector;
-use Rector\Php82\Rector\Param\AddSensitiveParameterAttributeRector;
-use Rector\Php83\Rector\ClassMethod\AddOverrideAttributeToOverriddenMethodsRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitSelfCallRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
@@ -36,42 +30,21 @@ return RectorConfig::configure()
     ->withRules([
         PreferPHPUnitSelfCallRector::class,
     ])
-    ->withConfiguredRule(AddSensitiveParameterAttributeRector::class, [
-        'sensitive_parameters' => [
-            'appKey',
-            'config',
-            'confirmPassword',
-            'confirmedPassword',
-            'currentPassword',
-            'newPassword',
-            'password',
-            'plainTextPassword',
-            'secret',
-            'token',
-            'two_factor_secret',
-        ],
-    ])
     ->withSkip([
-        AddOverrideAttributeToOverriddenMethodsRector::class,
         ArgumentAdderRector::class,
-        ChangeOrIfContinueToMultiContinueRector::class,
         ClosureToArrowFunctionRector::class,
-        EncapsedStringsToSprintfRector::class,
         // Mangles generic-template returns (`@return TClass|null` →
         // fully-qualifies `TClass` and drops `|null`) on
         // `Borsh::deserialize()`.
         NarrowWideUnionReturnTypeRector::class,
-        PostIncDecToPreIncDecRector::class,
         PreferPHPUnitThisCallRector::class,
         PrivatizeLocalGetterToPropertyRector::class,
         RestoreDefaultNullToNullableTypePropertyRector::class,
-        ReturnBinaryOrToEarlyReturnRector::class,
         SeparateMultiUseImportsRector::class,
         SplitGroupedClassConstantsRector::class,
         __DIR__ . '/.cache',
     ])
     ->withSets([
-        PHPUnitSetList::PHPUNIT_110,
         PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES,
     ])
     ->withParallel(300, 15, 15)

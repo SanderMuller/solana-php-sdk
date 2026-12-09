@@ -91,7 +91,7 @@ final readonly class IdlInstruction
     {
         $keys = [];
         foreach ($this->accounts as $spec) {
-            $resolved = $accounts[$spec->name] ?? $spec->fixedAddress ?? null;
+            $resolved = $accounts[$spec->name] ?? $spec->fixedAddress;
             if ($resolved === null) {
                 if ($spec->optional) {
                     continue;

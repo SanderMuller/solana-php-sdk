@@ -85,8 +85,6 @@ final class ConnectionFeatureTest extends TestCase
 
         $newTransaction = new Transaction(
             recentBlockhash: $orgTransaction->recentBlockhash,
-            nonceInformation: null,
-            feePayer: null,
             signatures: $orgTransaction->signatures,
         );
         $newTransaction->addInstructions($transfer1, $transfer2);

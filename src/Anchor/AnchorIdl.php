@@ -64,23 +64,7 @@ final readonly class AnchorIdl
             $version = $payload['version'];
         }
 
-        $types = [];
-        $typesPayload = $payload['types'] ?? [];
-        if (is_array($typesPayload)) {
-            foreach ($typesPayload as $entry) {
-                if (! is_array($entry)) {
-                    continue;
-                }
-
-                $entryName = $entry['name'] ?? null;
-                if (! is_string($entryName) || $entryName === '') {
-                    continue;
-                }
-
-                /** @var array<string, mixed> $entry */
-                $types[$entryName] = $entry;
-            }
-        }
+        $types = self::typesFrom($payload['types'] ?? []);
 
         $instructions = [];
         $instructionsPayload = $payload['instructions'] ?? [];
@@ -105,6 +89,33 @@ final readonly class AnchorIdl
             instructions: $instructions,
             types: $types,
         );
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private static function typesFrom(mixed $typesPayload): array
+    {
+        if (! is_array($typesPayload)) {
+            return [];
+        }
+
+        $types = [];
+        foreach ($typesPayload as $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+
+            $entryName = $entry['name'] ?? null;
+            if (! is_string($entryName) || $entryName === '') {
+                continue;
+            }
+
+            /** @var array<string, mixed> $entry */
+            $types[$entryName] = $entry;
+        }
+
+        return $types;
     }
 
     public static function fromJson(string $json): self

@@ -6,7 +6,6 @@ use PHPUnit\Framework\Attributes\Test;
 use SanderMuller\SolanaPhpSdk\Connection;
 use SanderMuller\SolanaPhpSdk\PublicKey;
 use SanderMuller\SolanaPhpSdk\Tests\TestCase;
-use stdClass;
 
 final class ProgramAccountsPagedTest extends TestCase
 {
@@ -52,10 +51,11 @@ final class ProgramAccountsPagedTest extends TestCase
     public function paged_walk_is_lazy(): void
     {
         // Generator must not start scanning until iteration begins.
-        // Counter held on a stdClass so PHPStan doesn't fold the
+        // Counter held on an object so PHPStan doesn't fold the
         // by-reference int back to its literal 0 across the closure call.
-        $calls = new stdClass();
-        $calls->n = 0;
+        $calls = new class {
+            public int $n = 0;
+        };
         $this->fakeRpcByMethod([
             'getProgramAccounts' => function () use ($calls): array {
                 $calls->n++;

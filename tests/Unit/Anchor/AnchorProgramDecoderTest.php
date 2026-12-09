@@ -25,7 +25,7 @@ final class AnchorProgramDecoderTest extends TestCase
             $writer->writeU8($byte);
         }
         $writer->writeU64(1_234_567);
-        $bytes = self::bytesToString($writer->toArray());
+        $bytes = $this->bytesToString($writer->toArray());
 
         $decoded = $decoder->decode($bytes, []);
 
@@ -67,7 +67,7 @@ final class AnchorProgramDecoderTest extends TestCase
         // active: bool
         $writer->writeU8(1);
 
-        $decoded = $decoder->decode(self::bytesToString($writer->toArray()), []);
+        $decoded = $decoder->decode($this->bytesToString($writer->toArray()), []);
 
         self::assertNotNull($decoded);
         self::assertSame('setLabel', $decoded['name']);
@@ -115,7 +115,7 @@ final class AnchorProgramDecoderTest extends TestCase
         // status: enum tag 0 (Pending, unit)
         $writer->writeU8(0);
 
-        $decoded = $decoder->decode(self::bytesToString($writer->toArray()), []);
+        $decoded = $decoder->decode($this->bytesToString($writer->toArray()), []);
 
         self::assertNotNull($decoded);
         self::assertSame(['age' => 42, 'tag' => 'hi'], $decoded['args']['profile']);
@@ -139,7 +139,7 @@ final class AnchorProgramDecoderTest extends TestCase
         $writer->writeU8(1);
         $writer->writeU32(1_700);
 
-        $decoded = $decoder->decode(self::bytesToString($writer->toArray()), []);
+        $decoded = $decoder->decode($this->bytesToString($writer->toArray()), []);
 
         self::assertNotNull($decoded);
         self::assertSame(['Active' => ['since' => 1_700]], $decoded['args']['status']);
@@ -161,7 +161,7 @@ final class AnchorProgramDecoderTest extends TestCase
         $writer->writeU8(2);
         $writer->writeString('nope');
 
-        $decoded = $decoder->decode(self::bytesToString($writer->toArray()), []);
+        $decoded = $decoder->decode($this->bytesToString($writer->toArray()), []);
 
         self::assertNotNull($decoded);
         self::assertSame(['Rejected' => ['nope']], $decoded['args']['status']);
@@ -184,7 +184,7 @@ final class AnchorProgramDecoderTest extends TestCase
             new DecodedAccountRef(1, 'UserPubKey', true, false),
         ];
 
-        $decoded = $decoder->decode(self::bytesToString($writer->toArray()), $accounts);
+        $decoded = $decoder->decode($this->bytesToString($writer->toArray()), $accounts);
 
         self::assertNotNull($decoded);
         self::assertArrayHasKey('accountNames', $decoded);
@@ -195,7 +195,7 @@ final class AnchorProgramDecoderTest extends TestCase
     /**
      * @param array<int, int> $bytes
      */
-    private static function bytesToString(array $bytes): string
+    private function bytesToString(array $bytes): string
     {
         $s = '';
         foreach ($bytes as $b) {

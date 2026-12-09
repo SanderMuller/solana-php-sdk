@@ -86,13 +86,11 @@ final readonly class MessageV0 implements VersionedMessage
             [$tableKey, $index] = $located;
             $serializedTableKey = $tableKey->toBase58();
 
-            if (! isset($tableLookups[$serializedTableKey])) {
-                $tableLookups[$serializedTableKey] = [
-                    'key' => $tableKey,
-                    'writable' => [],
-                    'readonly' => [],
-                ];
-            }
+            $tableLookups[$serializedTableKey] ??= [
+                'key' => $tableKey,
+                'writable' => [],
+                'readonly' => [],
+            ];
 
             if ($meta->isWritable) {
                 $tableLookups[$serializedTableKey]['writable'][] = $index;
@@ -389,19 +387,31 @@ final readonly class MessageV0 implements VersionedMessage
             return 0;
         });
 
-        // Force fee payer to index 0 as a signer + writable.
+        return self::movePayerToFront($list, $payerKey);
+    }
+
+    /**
+     * Force the fee payer to index 0 as a signer + writable.
+     *
+     * @param  list<AccountMeta> $list
+     * @return list<AccountMeta>
+     */
+    private static function movePayerToFront(array $list, PublicKey $payerKey): array
+    {
         $payerString = $payerKey->toBase58();
         foreach ($list as $i => $meta) {
-            if ($meta->getPublicKey()->toBase58() === $payerString) {
-                if ($i !== 0) {
-                    [$payerMeta] = array_splice($list, $i, 1);
-                    array_unshift($list, $payerMeta);
-                }
-
-                $list[0]->isSigner = true;
-                $list[0]->isWritable = true;
-                break;
+            if ($meta->getPublicKey()->toBase58() !== $payerString) {
+                continue;
             }
+
+            if ($i !== 0) {
+                [$payerMeta] = array_splice($list, $i, 1);
+                array_unshift($list, $payerMeta);
+            }
+
+            $list[0]->isSigner = true;
+            $list[0]->isWritable = true;
+            break;
         }
 
         return $list;

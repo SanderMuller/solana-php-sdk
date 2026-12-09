@@ -21,16 +21,16 @@ use Throwable;
  *
  * @api
  */
-final class AnchorProgramDecoder implements ProgramDecoder
+final readonly class AnchorProgramDecoder implements ProgramDecoder
 {
     /** @var array<string, IdlInstruction> keyed by hex-encoded discriminator */
-    private readonly array $byDiscriminator;
+    private array $byDiscriminator;
 
-    public function __construct(public readonly AnchorIdl $idl)
+    public function __construct(public AnchorIdl $idl)
     {
         $map = [];
         foreach ($idl->instructions as $ix) {
-            $map[self::discriminatorKey($ix->discriminator)] = $ix;
+            $map[$this->discriminatorKey($ix->discriminator)] = $ix;
         }
         $this->byDiscriminator = $map;
     }
@@ -75,14 +75,13 @@ final class AnchorProgramDecoder implements ProgramDecoder
             $result['accountNames'] = array_values($accountNames);
         }
 
-        /** @var array{name: string, args: array<string, mixed>, accountNames?: list<?string>} $result */
         return $result;
     }
 
     /**
      * @param list<int> $bytes
      */
-    private static function discriminatorKey(array $bytes): string
+    private function discriminatorKey(array $bytes): string
     {
         $binary = '';
         foreach ($bytes as $byte) {

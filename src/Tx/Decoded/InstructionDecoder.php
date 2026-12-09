@@ -61,7 +61,7 @@ final class InstructionDecoder
         $idlName = null;
         $idlArgs = null;
         $decoder = $registry?->forProgram($programId);
-        if ($decoder !== null) {
+        if ($decoder instanceof ProgramDecoder) {
             $decoded = $decoder->decode($data, $accounts);
             if ($decoded !== null) {
                 $idlName = $decoded['name'];
