@@ -3,11 +3,21 @@
 use SanderMuller\PhpstanPreset\Preset;
 
 return Preset::package()
-    ->withExcludePaths(['src/Testing/PestExpectations.php'])
+    ->withExcludePaths([
+        'src/Testing/PestExpectations.php',
+    ])
     ->withParameters([
         'cognitive_complexity' => ['class' => 150],
-        'type_coverage' => ['return' => 95, 'param' => 95],
-        'type_perfect' => ['narrow_param' => false, 'no_param_type_removal' => true, 'no_isset_on_object' => true, 'no_empty_on_object' => true],
+        'type_coverage' => [
+            'return' => 95,
+            'param' => 95,
+        ],
+        'type_perfect' => [
+            'narrow_param' => false,
+            'no_param_type_removal' => true,
+            'no_isset_on_object' => true,
+            'no_empty_on_object' => true,
+        ],
     ])
     // PHPUnit's AssertionFailedError / ExpectationFailedException are
     // marked @internal but legitimately referenced from tests.
