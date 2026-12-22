@@ -21,7 +21,6 @@ return Preset::package()
     ])
     // PHPUnit's AssertionFailedError / ExpectationFailedException are
     // marked @internal but legitimately referenced from tests.
-    ->withIgnoredError(identifier: 'classConstant.internalClass', paths: ['tests/'], reportUnmatched: false)
     ->withIgnoredError(identifier: 'missingType.iterableValue', paths: ['tests/'], reportUnmatched: false)
     // VersionedTransaction is a partial port of Solana's JS SDK; the
     // buffer-driven deserialiser uses `mixed` array reads that PHPStan
