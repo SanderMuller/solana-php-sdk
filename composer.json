@@ -48,7 +48,7 @@
         "rector/rector": "^2.9",
         "rector/swiss-knife": "^2.1",
         "sandermuller/package-boost": "^0.15.0 || ^1.0.0",
-        "sandermuller/phpstan-preset": "^2.4",
+        "sandermuller/phpstan-preset": "^2.4.1",
         "symplify/phpstan-extensions": "^12.0"
     },
     "suggest": {
