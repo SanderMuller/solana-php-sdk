@@ -9,7 +9,7 @@ A PHP SDK for the [Solana](https://solana.com) blockchain. Read accounts,
 sign and submit transactions, watch the chain over WebSockets, and call any
 Anchor program — all from PHP.
 
-> **Status:** open source under [MIT](LICENSE). Works on PHP 8.3 / 8.4 with
+> **Status:** open source under [MIT](LICENSE). Works on PHP 8.4 with
 > Laravel 11 / 12 / 13.
 
 ---
@@ -52,7 +52,7 @@ Laravel's [package discovery](https://laravel.com/docs/packages#package-discover
 Standalone PHP doesn't need anything extra — see
 ["Outside Laravel"](#outside-laravel) below.
 
-Requirements: PHP 8.3+ with `ext-sodium` enabled (every mainstream PHP distro
+Requirements: PHP 8.4+ with `ext-sodium` enabled (every mainstream PHP distro
 ships it). Composer pulls in `paragonie/sodium_compat` as a polyfill backup.
 
 > **Building a Laravel app?** Install the sister wrapper instead — it adds the
