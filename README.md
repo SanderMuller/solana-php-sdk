@@ -9,7 +9,7 @@ A PHP SDK for the [Solana](https://solana.com) blockchain. Read accounts,
 sign and submit transactions, watch the chain over WebSockets, and call any
 Anchor program — all from PHP.
 
-> **Status:** open source under [MIT](LICENSE). Works on PHP 8.4 with
+> **Status:** open source under [MIT](LICENSE). Works on PHP 8.4 / 8.5 / 8.6 with
 > Laravel 11 / 12 / 13.
 
 ---

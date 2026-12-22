@@ -38,6 +38,11 @@ jobs:
           - { php: '8.4', laravel: '12.*', testbench: '10.*', stability: prefer-stable }
           # `prefer-lowest @ ceiling` — catches floor/ceiling-resolve-fine-but-conflict-in-the-middle bugs.
           - { php: '8.4', laravel: '13.*', testbench: '11.*', stability: prefer-lowest }
+          # Newer PHP versions the `^8.4` constraint admits
+          - { php: '8.5', laravel: '13.*', testbench: '11.*', stability: prefer-stable }
+          # PHP 8.6 runs on Laravel 13 only: Laravel 12 raises a PHP 8.6 deprecation in
+          # its container, and this suite fails on deprecations.
+          - { php: '8.6', laravel: '13.*', testbench: '11.*', stability: prefer-stable }
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.stability }}
 
