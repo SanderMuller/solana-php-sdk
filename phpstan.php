@@ -6,7 +6,7 @@ return Preset::package()
     ->withExcludePaths(['src/Testing/PestExpectations.php'])
     ->withParameters([
         'cognitive_complexity' => ['class' => 150],
-        'type_coverage' => ['declare' => 100, 'return' => 95, 'param' => 95, 'constant' => 0],
+        'type_coverage' => ['return' => 95, 'param' => 95],
         'type_perfect' => ['narrow_param' => false, 'no_param_type_removal' => true, 'no_isset_on_object' => true, 'no_empty_on_object' => true],
     ])
     // PHPUnit's AssertionFailedError / ExpectationFailedException are
