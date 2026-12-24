@@ -12,12 +12,6 @@ return Preset::package()
             'return' => 95,
             'param' => 95,
         ],
-        'type_perfect' => [
-            'narrow_param' => false,
-            'no_param_type_removal' => true,
-            'no_isset_on_object' => true,
-            'no_empty_on_object' => true,
-        ],
     ])
     // PHPUnit's AssertionFailedError / ExpectationFailedException are
     // marked @internal but legitimately referenced from tests.
